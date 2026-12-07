@@ -1,225 +1,297 @@
-# Mokundo POS (Point of Sale)
+<div align="center">
+  <img src="docs/logo.png" alt="Logo Mokundo POS" width="88" height="88" />
 
-Mokundo POS adalah aplikasi kasir berbasis web yang dirancang sebagai **Progressive Web App (PWA)** dengan pendekatan *offline-first*. Aplikasi ini dioptimalkan untuk perangkat Android (HP dan Tablet) dengan tampilan responsif, serta mendukung mode tampilan **desktop admin** (sidebar) pada layar lebar (≥ 1024px).
+  <h1>Mokundo POS</h1>
+
+  <p><strong>Sistem Kasir (Point of Sale) Progressive Web App Offline-First</strong></p>
+
+  <p>
+    Aplikasi kasir modern berbasis web (<strong>React 19 + TypeScript + Vite 8 + Dexie.js</strong>)
+    dengan antarmuka adaptif <strong>Neumorphic</strong> yang memisahkan mode
+    <strong>Mobile (GoPay-style)</strong> pada layar &lt; 1024px dan <strong>Desktop Admin Sidebar</strong>
+    pada layar lebar, dukungan <em>Light / Dark / High Contrast Mode</em>, cetak struk thermal Bluetooth,
+    serta sinkronisasi cloud real-time berbasis <strong>Supabase</strong>.
+  </p>
+
+  <p>
+    <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Offline%20DB-Dexie%20%2F%20IndexedDB-0F766E?style=flat-square" alt="Dexie IndexedDB" />
+    <img src="https://img.shields.io/badge/PWA-Installable%20Offline--First-5A0FC8?style=flat-square" alt="PWA Offline-First" />
+    <a href="https://doaibu0000000.github.io/Mokundo-Pos/"><img src="https://img.shields.io/badge/Live%20App-GitHub%20Pages-1D4ED8?style=flat-square&logo=github&logoColor=white" alt="Live GitHub Pages" /></a>
+  </p>
+
+  <p>
+    <a href="#ringkasan-sistem">Ringkasan</a> &bull;
+    <a href="#tampilan-aplikasi">Tampilan Aplikasi</a> &bull;
+    <a href="#peran--fitur-utama">Fitur Utama</a> &bull;
+    <a href="#matriks-hak-akses-role">Hak Akses</a> &bull;
+    <a href="#database-sinkronisasi--cetak">Database &amp; Cetak</a> &bull;
+    <a href="#struktur-proyek">Struktur Proyek</a> &bull;
+    <a href="#instalasi--menjalankan-aplikasi">Instalasi</a>
+  </p>
+</div>
+
+<p align="center">
+  <img src="docs/screenshots/02-dashboard-desktop.webp" alt="Dashboard Ringkasan Bisnis Mokundo POS" width="100%" />
+  <br />
+  <sub><em>Tampilan Desktop Admin Mokundo POS — Statistik omset, profit harian, dan grafik pendapatan Recharts 7/30 hari</em></sub>
+</p>
 
 ---
 
-## 🏗️ Arsitektur & Struktur Proyek
+## Ringkasan Sistem
 
-```
+**Mokundo POS** adalah aplikasi kasir (*Point of Sale*) **Progressive Web App (PWA)** yang dirancang dengan prinsip *offline-first* agar operasional kasir tetap berjalan mulus tanpa gangguan meski koneksi internet terputus, lalu otomatis tersinkronisasi kembali ke cloud ketika perangkat terhubung.
+
+### Nilai Tambah Utama
+
+- **Dual-Layout Adaptif Otomatis**: Tampilan **Desktop Admin** dengan sidebar navigasi di layar `>= 1024px` (`WebLayout`), dan tampilan **Mobile GoPay-style** dengan kartu ringkasan omset serta *bottom navigation* pada HP/Tablet (`MobileLayout`).
+- **Offline-First dengan IndexedDB (Dexie.js)**: Seluruh transaksi, produk, kategori, shift, dan log stok tersimpan lokal secara instan di peramban sebelum dikirim ke antrean sinkronisasi (`sync_queue`).
+- **Sinkronisasi Cloud & Broadcast Instan**: Terintegrasi dengan PostgreSQL + Supabase Realtime CDC serta mekanisme *force-logout* lintas perangkat saat kata sandi akun diperbarui Admin.
+- **Sistem Design Neumorphic Multi-Tema**: Mendukung **Light Mode** (`#E6E9EF`), **Dark Mode** (`#1a1a1a` / `#2c2c2c`), dan **High Contrast Mode** untuk aksesibilitas.
+- **Siap Cetak Struk Multi-Jalur**: Mendukung koneksi langsung **Bluetooth Thermal Printer (ESC/POS)** via Web Bluetooth API, unduh **PDF (`jsPDF`)** dengan QR Code struk, maupun cetak peramban.
+
+---
+
+## Tampilan Aplikasi
+
+### Dashboard Utama — Desktop Admin & Mobile App
+
+Tata letak berpindah otomatis berdasarkan lebar viewport melalui `LayoutSelector` di `src/App.tsx`.
+
+<table>
+  <tr>
+    <th width="66%">Tampilan Desktop (Sidebar Admin)</th>
+    <th width="34%">Tampilan Mobile (GoPay-style)</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/02-dashboard-desktop.webp" alt="Dashboard Desktop Mokundo POS" width="100%" />
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/03-dashboard-mobile.webp" alt="Dashboard Mobile Mokundo POS" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+### Layar Kasir (POS) & Manajemen Produk
+
+Kasir mendukung pencarian menu, filter kategori, pilihan varian produk melalui modal interaktif, pemisahan saluran pesanan (*Dine-in*, *Take Away*, *GrabFood*, *GoFood*, *ShopeeFood*, *TikTok*), serta pengelolaan SKU, HPP, kategori, dan ekspor/impor CSV produk.
+
+<table>
+  <tr>
+    <th width="50%">Layar Transaksi Kasir (POS)</th>
+    <th width="50%">Manajemen Produk &amp; Stok</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/04-kasir-pos.webp" alt="Layar Kasir POS Mokundo" width="100%" />
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/05-produk-stok.webp" alt="Halaman Manajemen Produk dan Stok" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+### Laporan Keuangan & Pengaturan Sistem
+
+Admin dan Manajer dapat memeriksa riwayat transaksi beserta rincian item dan peringkat menu terlaris, mengekspor laporan CSV, sekaligus mengatur printer thermal, shift laci kasir, keamanan sandi, dan sinkronisasi cloud.
+
+<table>
+  <tr>
+    <th width="50%">Laporan Penjualan &amp; Riwayat</th>
+    <th width="50%">Pengaturan Toko, Printer &amp; Shift</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/06-laporan-keuangan.webp" alt="Laporan Keuangan Mokundo POS" width="100%" />
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/07-pengaturan.webp" alt="Halaman Pengaturan Mokundo POS" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+### Autentikasi & Dukungan Dark Mode
+
+Layar masuk mendukung validasi hash kata sandi lokal maupun pembaruan kredensial terbaru saat online, dan antarmuka aplikasi menyediakan **Dark Mode** penuh berbasis CSS token.
+
+<table>
+  <tr>
+    <th width="50%">Layar Login (Offline &amp; Cloud Sync)</th>
+    <th width="50%">Dashboard Neumorphic Dark Mode</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/screenshots/01-login.webp" alt="Layar Login Mokundo POS" width="100%" />
+    </td>
+    <td valign="top">
+      <img src="docs/screenshots/08-dark-mode-dashboard.webp" alt="Dashboard Dark Mode Mokundo POS" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## Peran & Fitur Utama
+
+### Modul Operasional & Keuangan
+
+- **Transaksi POS (`TransaksiView`)**: Keranjang belanja multi-varian, catatan per item, diskon nominal, PPN & *service charge*, pemilihan 6 platform penjualan (*Dine-in*, *Take Away*, *GrabFood*, *GoFood*, *ShopeeFood*, *TikTok*), 7 metode pembayaran (*Tunai*, *QRIS*, *Bank*, *DANA*, *GoPay*, *OVO*, *ShopeePay*), serta kalkulasi kembalian otomatis (`src/shared/lib/math.ts`).
+- **Produk & Stok (`ProdukView`)**: CRUD produk & kategori, foto produk dengan pemotongan gambar (`react-image-crop`), SKU, HPP, ambang batas stok menipis (`threshold_stok`), serta ekspor/impor CSV.
+- **Dashboard (`DashboardView`)**: Ringkasan omset hari ini, profit bersih, jumlah order, indikator stok menipis, serta grafik batang + garis 7 hari dan 30 hari (`Recharts` `ComposedChart`).
+- **Laporan (`LaporanView`)**: Filter rentang waktu (*Hari Ini*, *7 Hari*, *30 Hari*), daftar riwayat transaksi (`COMPLETED` / `VOIDED`), rincian item transaksi, peringkat **Menu Terlaris**, serta ekspor CSV.
+- **Pengaturan (`PengaturanView`)**: Edit profil toko, header/footer struk & QR Code promo WhatsApp/URL, koneksi Printer Thermal Bluetooth & pilihan lebar kertas, rekonsiliasi tutup shift & hitung laci kasir, ganti kata sandi pengguna, konf. sinkronisasi Supabase runtime, serta tombol *Dark Mode* & reset data aplikasi.
+
+---
+
+## Matriks Hak Akses (Role)
+
+Hak akses dikendalikan di sisi navigasi `WebLayout` (`layout-web.tsx`), `MobileLayout` (`layout-mobile.tsx`), dan `setActiveTab()` (`AppContext.tsx`):
+
+| Fitur / Modul | Admin | Manajer | Kasir |
+| :--- | :---: | :---: | :---: |
+| **Dashboard Ringkasan & Grafik** | Penuh | Penuh | Dibatasi |
+| **Produk & Kategori** | Penuh | Penuh | Dibatasi |
+| **Transaksi (POS) & Pembayaran** | Penuh | Penuh | Penuh |
+| **Laporan Penjualan & Menu Terlaris** | Penuh | Penuh | Dibatasi |
+| **Pengaturan Lengkap (Toko, Printer, Cloud, Shift, User)** | Penuh | Penuh | Profil / Terbatas |
+
+---
+
+## Database, Sinkronisasi & Cetak
+
+### 1. Skema Penyimpanan Lokal (`Dexie.js` — `MokundoPOSDatabase`)
+
+| Tabel | Kegunaan |
+| :--- | :--- |
+| `users` | Akun pengguna (`Admin`, `Manajer`, `Kasir`) dengan password hash SHA-256 |
+| `stores` | Konfigurasi toko (nama, alamat, PPN, *service charge*, struk, lebar kertas, QR, opsi sinkronisasi) |
+| `products` & `categories` | Master kategori serta produk lengkap beserta varian, harga jual, HPP, SKU, stok, & gambar |
+| `transactions` & `transaction_items` | Header transaksi (metode bayar, platform, total, status sync/void, shift) beserta item pesanan |
+| `shifts` | Catatan buka/tutup laci kasir, modal awal, penjualan tunai vs non-tunai, & selisih kas |
+| `stock_logs` & `sync_queue` | Riwayat pergerakan stok (`IN`/`OUT`) dan antrean sinkronisasi offline ke cloud |
+
+Migrasi skema SQL sisi cloud tersedia pada folder `supabase/migrations/` (`001_initial_setup.sql` hingga `006_fix_missing_transactions.sql`). Konfigurasi endpoint cloud juga dapat diubah langsung melalui **Pengaturan → Sinkronisasi Cloud** tanpa membangun ulang aplikasi.
+
+### 2. Cetak Struk (`PrintService`)
+
+| Metode | Dukungan & Detail |
+| :--- | :--- |
+| **Bluetooth Thermal (ESC/POS)** | Koneksi langsung lewat Web Bluetooth API (Chrome Android/Desktop); mendukung ukuran kertas `44mm`, `48mm`, `57mm`, `58mm`, `76mm`, `80mm`, dan `112mm`. |
+| **PDF (`jsPDF`)** | Menghasilkan file struk PDF lengkap beserta QR Code transaksi/promo (`qrcode`). |
+| **Browser Print** | Cetak melalui iframe tersembunyi & dialog print bawaan browser. |
+
+---
+
+## Arsitektur & Tech Stack
+
+| Kategori | Teknologi |
+| :--- | :--- |
+| **UI & Bahasa** | React 19, TypeScript (~6.0), Vite 8, CSS Design Tokens (Neumorphic Light/Dark/HC) |
+| **Database Offline & Cloud** | Dexie.js 4 (IndexedDB) & Supabase JS 2 (PostgreSQL + Realtime CDC) |
+| **Visualisasi & Media** | Recharts 3 (`ComposedChart`), `lucide-react`, `react-image-crop`, `jimp` |
+| **Struk & Utilitas** | `jspdf` 4, `qrcode` 1.5, Web Bluetooth ESC/POS, Web Crypto SHA-256 |
+| **PWA & Caching** | `vite-plugin-pwa` (Workbox Service Worker, *autoUpdate*, cache API offline) |
+| **Quality & Testing** | Vitest 4 + `@testing-library/react`, `jsdom`, & `oxlint` |
+
+---
+
+## Struktur Proyek
+
+```text
 Mokundo-Pos/
-├── public/                        # Aset statis PWA
-│   ├── brand-icon.png             # Ikon branding aplikasi
-│   ├── pwa-192x192.png            # Ikon PWA 192px
-│   ├── pwa-512x512.png            # Ikon PWA 512px (any)
-│   └── pwa-512x512-maskable.png   # Ikon PWA 512px (maskable)
-│
-├── src/
-│   ├── main.tsx                   # Entry point React
-│   ├── App.tsx                    # Root component & layout switcher
-│   │
-│   ├── app/
-│   │   ├── layout-mobile/         # Layout HP/Tablet (< 1024px)
-│   │   │   └── layout-mobile.tsx  # Bottom nav bar, home GoPay-style
-│   │   └── layout-web/            # Layout Desktop (≥ 1024px)
-│   │       └── layout-web.tsx     # Left sidebar navigation
-│   │
-│   ├── modules/                   # Fitur utama aplikasi (modular)
-│   │   ├── auth/                  # Login & autentikasi
-│   │   ├── dashboard/             # Statistik & grafik omset
-│   │   ├── transaksi/             # Layar POS (kasir)
-│   │   ├── produk/                # Manajemen produk & stok
-│   │   ├── laporan/               # Laporan keuangan & riwayat
-│   │   └── pengaturan/            # Profil toko, sinkronisasi, printer
-│   │
-│   ├── shared/
-│   │   ├── components/            # Komponen UI Neumorphic reusable
-│   │   ├── design-system/         # CSS Design Tokens (light/dark/HC)
-│   │   ├── lib/                   # Utilitas murni (math.ts)
-│   │   ├── services/
-│   │   │   ├── db.ts              # IndexedDB via Dexie (offline storage)
-│   │   │   ├── syncService.ts     # Sinkronisasi ke Supabase + Realtime
-│   │   │   └── printService.ts    # Cetak struk (Bluetooth & PDF)
-│   │   └── config.ts              # Konfigurasi Supabase default
-│   │
-│   ├── store/
-│   │   └── AppContext.tsx         # Global state (React Context)
-│   │
-│   └── utils/
-│       └── cropImage.ts           # Helper crop foto produk
-│
+├── .github/workflows/
+│   └── deploy.yml                  # Build Vite otomatis & publikasi ke cabang gh-pages
+├── public/                         # Aset statis & ikon PWA installable (192px, 512px, maskable, splash)
+├── docs/                           # Aset dokumentasi (logo.png & screenshots/*.webp)
 ├── supabase/
-│   └── migrations/                # SQL schema database Supabase
-│       ├── 001_initial_setup.sql  # Skema awal semua tabel
-│       ├── 002_rls_policies.sql   # Row Level Security
-│       ├── 003_enable_realtime.sql
-│       ├── 004_simplify_schema.sql
-│       ├── 005_drop_foreign_keys.sql
-│       └── 006_fix_missing_transactions.sql
-│
+│   └── migrations/                 # Skema SQL PostgreSQL, kebijakan RLS & Realtime (001–006)
+├── src/
+│   ├── app/
+│   │   ├── layout-mobile/          # Antarmuka HP/Tablet (< 1024px) & Home GoPay-style
+│   │   └── layout-web/             # Antarmuka Desktop (>= 1024px) dengan sidebar navigasi
+│   ├── modules/
+│   │   ├── auth/                   # Layar Login & verifikasi hash sandi offline/online
+│   │   ├── dashboard/              # Statistik omset, profit, stok menipis & grafik Recharts
+│   │   ├── transaksi/              # Kasir POS, varian menu, platform order & checkout
+│   │   ├── produk/                 # CRUD produk, kategori, crop gambar & CSV export/import
+│   │   ├── laporan/                # Riwayat transaksi, menu terlaris & rincian struk
+│   │   └── pengaturan/             # Profil toko, printer thermal, QR struk, shift, cloud sync & tema
+│   ├── shared/
+│   │   ├── components/             # Komponen Neumorphic (Card, Button, Input, Modal, BottomSheet)
+│   │   ├── design-system/          # tokens.css (Light Mode, Dark Mode, High Contrast)
+│   │   ├── lib/                    # math.ts & unit test Vitest (__tests__/math.test.ts)
+│   │   ├── services/               # db.ts (Dexie + seeder), syncService.ts, printService.ts
+│   │   └── config.ts               # Konfigurasi default sinkronisasi
+│   ├── store/
+│   │   └── AppContext.tsx          # State global keranjang, shift, user, dark mode & installer PWA
+│   ├── App.tsx                     # Switcher layout desktop/mobile & modal force-logout
+│   └── main.tsx                    # Entry point aplikasi React
 ├── index.html
-├── vite.config.ts                 # Vite + PWA plugin config
-├── package.json
-└── tsconfig.json
+├── vite.config.ts                  # Konfigurasi Vite + VitePWA manifest (/Mokundo-Pos/)
+└── package.json
 ```
 
 ---
 
-## ✨ Fitur Utama
+## Instalasi & Menjalankan Aplikasi
 
-| Modul | Fitur |
-|---|---|
-| **Transaksi (POS)** | Keranjang belanja, pilih varian produk, catatan item, diskon nominal, pilih platform (Dine-in/Take Away/GrabFood/GoFood/ShopeeFood/TikTok), 7 metode bayar (Tunai/QRIS/Bank/DANA/GoPay/OVO/ShopeePay), service charge, hitung kembalian |
-| **Produk & Stok** | CRUD produk, multi-varian, foto produk dengan crop, SKU, HPP, batas stok minimum (threshold), manajemen kategori |
-| **Dashboard** | Statistik omset & profit hari ini, total transaksi, stok menipis, grafik 7/30 hari (Recharts ComposedChart) |
-| **Laporan** | Riwayat transaksi (hari ini / 7 hari / 30 hari), produk terlaris, detail per transaksi, ekspor laporan |
-| **Pengaturan** | Edit profil toko, service charge, header/footer struk, ukuran kertas (44–80mm), manajemen pengguna, ganti kata sandi, konfigurasi Supabase, buka/tutup shift, reset data |
-| **Cetak Struk** | Bluetooth thermal printer (ESC/POS) & cetak PDF via jsPDF |
-| **PWA** | Installable, offline-first, Service Worker (Workbox), auto-update |
-| **Sinkronisasi Cloud** | Supabase Realtime (PostgreSQL CDC), sync queue offline, force-logout lintas perangkat |
+### 1. Prasyarat
 
----
+- **Node.js 20+** & **npm**
 
-## 👤 Sistem Peran (Role)
+### 2. Pengaturan Lokal & Pengujian
 
-| Role | Akses |
-|---|---|
-| **Admin** | Semua fitur (Dashboard, Produk, POS, Laporan, Pengaturan) |
-| **Manajer** | Dashboard, Produk, POS, Laporan, Pengaturan |
-| **Kasir** | POS (Transaksi) & Pengaturan (profil saja) |
+1. **Kloning repositori & pasang dependensi**
+   ```bash
+   git clone https://github.com/doaibu0000000/Mokundo-Pos.git
+   cd Mokundo-Pos
+   npm install
+   ```
 
----
+2. **Jalankan server pengembangan**
+   ```bash
+   npm run dev
+   ```
+   Akses aplikasi di browser melalui URL yang tampil di terminal (misalnya `http://localhost:5173/Mokundo-Pos/`).
 
-## 🛠️ Langkah Menjalankan Aplikasi Secara Lokal
+3. **Kredensial Demo Offline Bawaan (IndexedDB)**
+   | Peran | Username | Password |
+   | :--- | :---: | :---: |
+   | **Admin** *(akses penuh seluruh modul)* | `admin` | `admin` |
+   | **Kasir** *(khusus layar POS & profil)* | `kasir` | `kasir` |
 
-### 1. Install Dependensi
-```bash
-npm install
-```
+   > Kata sandi di-hash menggunakan **SHA-256** lewat Web Crypto API sebelum disimpan di IndexedDB.
 
-### 2. Jalankan Mode Pengembangan
-```bash
-npm run dev
-```
-Buka alamat yang muncul di browser Chrome/Brave (misalnya: `http://localhost:5173/Mokundo-Pos/`).
+4. **Jalankan Unit Test, Lint & Build Produksi**
+   ```bash
+   # Jalankan pengujian kalkulasi kasir (Vitest)
+   npm run test
 
-### 3. Kredensial Default Login (Offline — IndexedDB)
-*   **Admin (Akses Penuh):**
-    *   Username: `admin` | Password: `admin`
-*   **Kasir (Akses POS & Profil):**
-    *   Username: `kasir` | Password: `kasir`
+   # Jalankan pemeriksaan kode (oxlint)
+   npm run lint
 
-> Kata sandi disimpan sebagai hash SHA-256 via Web Crypto API. Tidak ada plaintext password yang tersimpan.
+   # Bangun bundle produksi + Service Worker ke folder dist/
+   npm run build
+   ```
 
-### 4. Build Produksi
-```bash
-npm run build
-```
-Menghasilkan folder `dist/` berisi aset terkompresi dan Service Worker siap deploy.
+### 3. Publikasi Otomatis (GitHub Pages)
 
-### 5. Menjalankan Unit Test (Vitest)
-```bash
-npm run test
-```
-Menjalankan suite pengujian kalkulasi finansial di `src/shared/lib/__tests__/`.
+Workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) otomatis menjalankan `npm ci` serta `npm run build` pada setiap push ke cabang `main` dan memublikasikan isi folder `dist/` ke cabang `gh-pages`:
+1. Aktifkan **Read and write permissions** pada **Settings &rarr; Actions &rarr; General &rarr; Workflow permissions**.
+2. Pada **Settings &rarr; Pages**, pilih sumber **Deploy from a branch** dengan cabang **`gh-pages`** dan folder **`/ (root)`**.
+3. Aplikasi PWA akan tayang di `https://<username>.github.io/Mokundo-Pos/`.
 
 ---
 
-## 🗄️ Database & Penyimpanan
-
-### Offline — IndexedDB (Dexie.js)
-Seluruh data disimpan lokal di browser menggunakan **Dexie** (wrapper IndexedDB). Tabel yang tersedia:
-
-| Tabel | Keterangan |
-|---|---|
-| `users` | Akun pengguna (Admin/Kasir/Manajer) |
-| `stores` | Konfigurasi toko (nama, alamat, PPN, service charge, struk, dsb.) |
-| `products` | Produk dengan varian, stok, HPP, SKU |
-| `categories` | Kategori produk |
-| `transactions` | Header transaksi (total, metode bayar, platform, shift, dsb.) |
-| `transaction_items` | Detail item per transaksi |
-| `shifts` | Data shift kasir (buka/tutup, modal, total penjualan) |
-| `stock_logs` | Log perubahan stok (IN/OUT) |
-| `sync_queue` | Antrian sinkronisasi ke Supabase |
-
-### Cloud — Supabase (Opsional)
-Sinkronisasi cloud ke **Supabase** (PostgreSQL + Realtime) diaktifkan melalui halaman Pengaturan → Sinkronisasi. Fitur:
-- **Push**: Data transaksi, shift, log stok, produk, kategori diunggah saat online.
-- **Pull**: Master data (produk, kategori, pengguna, konfigurasi toko) diunduh dari server.
-- **Realtime**: Perubahan data dari perangkat lain langsung diterapkan via Supabase Postgres CDC.
-- **Force Logout**: Admin dapat memaksa logout kasir lain secara instan via Broadcast channel.
-
-Konfigurasi Supabase URL dan Anon Key dapat diatur dari halaman Pengaturan tanpa perlu *rebuild*.
-
----
-
-## ☁️ Deployment ke GitHub Pages
-
-Aplikasi menggunakan **GitHub Actions** untuk kompilasi dan deployment otomatis.
-
-1. Buat repositori bernama `Mokundo-Pos` di GitHub dan push kode ke branch `main`.
-2. Masuk ke **Settings → Actions → General**, aktifkan **Read and write permissions** di bagian *Workflow permissions*.
-3. Di **Settings → Pages**, atur Source ke **Deploy from a branch**, pilih branch **`gh-pages`** dan folder **`/ (root)`**, lalu klik **Save**.
-4. Website akan online di: `https://USERNAME.github.io/Mokundo-Pos/`
-
----
-
-## 🎨 Design System
-
-Aplikasi menggunakan desain **Neumorphic** dengan sistem token CSS yang mendukung:
-- **Light Mode** — background `#E6E9EF`, bayangan lembut dua arah
-- **Dark Mode** — background `#1a1a1a`, surface `#2c2c2c`
-- **High Contrast Mode** — border tebal, bayangan dihapus (aksesibilitas)
-
-Font utama: **Inter** (Google Fonts). Komponen reusable: `NeumorphicCard`, `NeumorphicButton`, `NeumorphicInput`, `NeumorphicModal`, `NeumorphicBottomSheet`.
-
----
-
-## 🖨️ Cetak Struk
-
-| Metode | Keterangan |
-|---|---|
-| **Bluetooth Thermal** | Koneksi via Web Bluetooth API (Chrome Android/Desktop), mendukung berbagai ukuran kertas: 44mm, 48mm, 57mm, 58mm, 72mm, 76mm, 80mm |
-| **PDF (jsPDF)** | Download struk sebagai file PDF |
-| **Browser Print** | Cetak via dialog print browser |
-
----
-
-## 🧪 Tech Stack
-
-| Teknologi | Versi | Fungsi |
-|---|---|---|
-| React | 19 | UI framework |
-| TypeScript | ~6 | Type safety |
-| Vite | 8 | Build tool & dev server |
-| Dexie.js | 4 | IndexedDB (offline storage) |
-| Supabase JS | 2 | Cloud sync & Realtime |
-| Recharts | 3 | Grafik dashboard |
-| jsPDF | 4 | Generate PDF struk |
-| lucide-react | 1 | Ikon |
-| react-image-crop | 11 | Crop foto produk |
-| qrcode | 1.5 | Generate QR Code di struk |
-| vite-plugin-pwa | 1 | Service Worker & manifest |
-| Vitest | 4 | Unit testing |
-| oxlint | 1 | Linting |
-
----
-
-## 📱 PWA Debugging Checklist
-
-Jika tombol instalasi tidak muncul, periksa via Chrome DevTools (`F12`):
-
-### 1. Periksa Manifest
-Buka **Application → Manifest** di DevTools:
-- Tidak ada error/warning merah/kuning
-- `start_url` dan `scope` sesuai path repositori (`/Mokundo-Pos/`)
-- `display` bernilai `standalone`
-- Ikon 192px dan 512px (any & maskable) terdeteksi tanpa error 404
-
-### 2. Periksa Service Worker
-Buka **Application → Service Workers** di DevTools:
-- Status **"activated and running"** (bulat hijau)
-- Pastikan *Bypass for network* tidak tercentang saat uji offline
-
-### 3. Audit Lighthouse
-Buka **Lighthouse → Progressive Web App → Generate report** untuk analisis mendalam kriteria installability.
+<p align="center">
+  <sub><strong>Mokundo POS</strong> &mdash; Sistem Kasir PWA Offline-First · React + TypeScript + Dexie + Supabase</sub>
+</p>
